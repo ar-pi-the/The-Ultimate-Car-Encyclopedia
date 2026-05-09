@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoVault — Car Showcase</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #101010;
+    --card: #141414;
+    --card-hover: #1a1a1a;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --text: #f0ede8;
+    --muted: #777;
+    --dim: #3a3a3a;
+    --accent: #e8c840;
+    --radius: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 70px 64px 56px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    background: linear-gradient(180deg, #0f0f0f 0%, var(--bg) 100%);
+  }
+  .hero-bg-text {
+    position: absolute;
+    bottom: -30px; right: -16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 200px; line-height: 1;
+    color: rgba(255,255,255,0.018);
+    pointer-events: none; user-select: none; letter-spacing: 4px;
+  }
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 18px;
+  }
+  .hero-eyebrow::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); flex-shrink: 0;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 9vw, 130px); line-height: 0.88; letter-spacing: 2px; margin-bottom: 24px;
+  }
+  .hero-title .y { color: var(--accent); }
+  .hero-sub { font-size: 15px; color: var(--muted); max-width: 500px; line-height: 1.75; margin-bottom: 48px; }
+  .hero-stats { display: flex; gap: 0; flex-wrap: wrap; }
+  .stat { padding: 0 32px 0 0; margin-right: 32px; border-right: 1px solid var(--border); }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 40px; line-height: 1; color: var(--text); }
+  .stat-label { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+  /* FILTER */
+  .filter-bar {
+    position: sticky; top: 0; z-index: 200;
+    background: rgba(8,8,8,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 64px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .filter-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); margin-right: 8px; }
+  .f-btn {
+    padding: 6px 16px; border-radius: 999px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; cursor: pointer; transition: all 0.18s ease; outline: none;
+  }
+  .f-btn:hover { border-color: var(--border-hover); color: var(--text); }
+  .f-btn.on { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 500; }
+  .count-badge { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--dim); }
+
+  /* GRID */
+  .grid-section { padding: 40px 64px 80px; }
+  .section-rule { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .section-rule span { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+  .section-rule::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+  /* CARD */
+  .car-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    animation: fadeUp 0.45s ease both;
+  }
+  .car-card:hover { transform: translateY(-5px); border-color: var(--border-hover); box-shadow: 0 24px 64px rgba(0,0,0,0.6); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .img-wrap { position: relative; height: 210px; overflow: hidden; background: #0c0c0c; flex-shrink: 0; }
+  .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+  .car-card:hover .img-wrap img { transform: scale(1.07); }
+  .img-wrap::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 80px;
+    background: linear-gradient(to top, var(--card), transparent); pointer-events: none;
+  }
+
+  /* image placeholder while loading */
+  .img-placeholder {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 64px; background: #0f0f0f; position: absolute; top: 0; left: 0;
+  }
+
+  .cat-pill {
+    position: absolute; top: 12px; left: 12px;
+    font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+    backdrop-filter: blur(12px); z-index: 2;
+  }
+  .cp-sports   { background: rgba(232,200,64,0.18);  color: #e8c840; border: 1px solid rgba(232,200,64,0.35); }
+  .cp-suv      { background: rgba(52,211,153,0.15);  color: #34d399; border: 1px solid rgba(52,211,153,0.35); }
+  .cp-sedan    { background: rgba(96,165,250,0.15);  color: #60a5fa; border: 1px solid rgba(96,165,250,0.35); }
+  .cp-luxury   { background: rgba(196,181,253,0.15); color: #c4b5fd; border: 1px solid rgba(196,181,253,0.35); }
+  .cp-electric { background: rgba(74,222,128,0.15);  color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
+  .cp-muscle   { background: rgba(255,100,50,0.15);  color: #ff6432; border: 1px solid rgba(255,100,50,0.35); }
+  .flag-badge { position: absolute; top: 12px; right: 12px; font-size: 20px; z-index: 2; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
+
+  .card-body { padding: 18px 20px 0; flex: 1; }
+  .car-make { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .car-name { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 1px; line-height: 1; color: var(--text); margin-bottom: 10px; }
+  .car-tagline { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+
+  .spec-table { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--dim); border: 1px solid var(--dim); border-radius: 8px; overflow: hidden; }
+  .spec-cell { background: var(--card); padding: 9px 11px; }
+  .car-card:hover .spec-cell { background: var(--card-hover); }
+  .sk { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #444; margin-bottom: 3px; }
+  .sv { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sv.hl { color: var(--accent); }
+
+  .card-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 18px; margin-top: 14px; border-top: 1px solid var(--border); }
+  .price-lbl { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #444; margin-bottom: 2px; }
+  .price-val { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--text); line-height: 1; }
+  .year-chip { font-family: 'DM Mono', monospace; font-size: 10px; color: #555; border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+
+  .site-footer { border-top: 1px solid var(--border); padding: 36px 64px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .footer-brand { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--accent); }
+  .footer-note { font-size: 12px; color: #444; }
+
+  @media (max-width: 860px) {
+    .hero, .filter-bar, .grid-section, .site-footer { padding-left: 24px; padding-right: 24px; }
+    .hero-bg-text { display: none; }
+    .stat { border-right: none; padding-right: 0; margin-right: 20px; }
+  }
+  @media (max-width: 560px) {
+    .cars-grid { grid-template-columns: 1fr; }
+    .spec-table { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-bg-text">AUTOVAULT</div>
+  <p class="hero-eyebrow">The Ultimate Car Encyclopedia</p>
+  <h1 class="hero-title"><div>AUTO</div><div class="y">VAULT</div></h1>
+  <p class="hero-sub">A curated showcase of the world's most iconic automobiles — from savage supercars to electrified legends. Every spec, every story.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">16</div><div class="stat-label">Cars</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Categories</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Countries</div></div>
+    <div class="stat"><div class="stat-num">1,020</div><div class="stat-label">Max HP</div></div>
+  </div>
+</header>
+
+<nav class="filter-bar">
+  <span class="filter-label">Browse</span>
+  <button class="f-btn on" onclick="doFilter('all',this)">All</button>
+  <button class="f-btn" onclick="doFilter('sports',this)">Sports</button>
+  <button class="f-btn" onclick="doFilter('suv',this)">SUV</button>
+  <button class="f-btn" onclick="doFilter('sedan',this)">Sedan</button>
+  <button class="f-btn" onclick="doFilter('luxury',this)">Luxury</button>
+  <button class="f-btn" onclick="doFilter('electric',this)">Electric</button>
+  <button class="f-btn" onclick="doFilter('muscle',this)">Muscle</button>
+  <span class="count-badge" id="cnt">16 cars</span>
+</nav>
+
+<main class="grid-section">
+  <div class="section-rule"><span>Featured Lineup</span></div>
+  <div class="cars-grid" id="grid"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-brand">AUTOVAULT</div>
+  <div class="footer-note">Specifications approximate. Prices indicative for India market. Images via Unsplash.</div>
+</footer>
+
+<script>
+const CARS = [
+  {
+    make:"Ferrari", name:"488 GTB", year:2020, cat:"sports", flag:"🇮🇹", emoji:"🔴",
+    img:"https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=700&q=80&auto=format&fit=crop",
+    tagline:"Italian engineering at its finest — raw power wrapped in breathtaking curves.",
+    specs:{Engine:"3.9L TT V8", Power:"660 hp", "0–100":"3.0 s", "Top Speed":"330 km/h", Torque:"760 Nm", Weight:"1,475 kg"},
+    price:"₹4.2 Cr+"
+  },
+  {
+    make:"Porsche", name:"911 Turbo S", year:2023, cat:"sports", flag:"🇩🇪", emoji:"⚙️",
+    img:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&q=80&auto=format&fit=crop",
+    tagline:"Timeless silhouette, relentless performance. The everyday supercar, perfected.",
+    specs:{Engine:"3.8L TT Flat-6", Power:"650 hp", "0–100":"2.7 s", "Top Speed":"330 km/h", Torque:"800 Nm", Weight:"1,640 kg"},
+    price:"₹3.2 Cr+"
+  },
+  {
+    make:"McLaren", name:"720S", year:2022, cat:"sports", flag:"🇬🇧", emoji:"🧡",
+    img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80&auto=format&fit=crop",
+    tagline:"Carbon fibre obsession. Every gram removed was a conscious decision.",
+    specs:{Engine:"4.0L TT V8", Power:"720 hp", "0–100":"2.9 s", "Top Speed":"341 km/h", Torque:"770 Nm", Weight:"1,283 kg"},
+    price:"₹2.9 Cr+"
+  },
+  {
+    make:"Mercedes-AMG", name:"GT Black Series", year:2021, cat:"sports", flag:"🇩🇪", emoji:"⚫",
+    img:"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=700&q=80&auto=format&fit=crop",
+    tagline:"Nürburgring record holder. AMG's most extreme road car, ever.",
+    specs:{Engine:"4.0L TT V8", Power:"720 hp", "0–100":"3.2 s", "Top Speed":"325 km/h", Torque:"800 Nm", Weight:"1,585 kg"},
+    price:"₹3.5 Cr+"
+  },
+  {
+    make:"Lamborghini", name:"Urus", year:2023, cat:"suv", flag:"🇮🇹", emoji:"🟡",
+    img:"https://images.unsplash.com/photo-1620891549027-942fdc95d3f5?w=700&q=80&auto=format&fit=crop",
+    tagline:"The Super SUV. Track DNA transplanted into a vehicle that seats five.",
+    specs:{Engine:"4.0L TT V8", Power:"657 hp", "0–100":"3.6 s", "Top Speed":"305 km/h", Torque:"850 Nm", Weight:"2,197 kg"},
+    price:"₹4.0 Cr+"
+  },
+  {
+    make:"BMW", name:"X7 M60i", year:2023, cat:"suv", flag:"🇩🇪", emoji:"🔵",
+    img:"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=700&q=80&auto=format&fit=crop",
+    tagline:"M Performance in an imposing 7-seat flagship. Power meets practicality.",
+    specs:{Engine:"4.4L TT V8", Power:"530 hp", "0–100":"4.7 s", "Top Speed":"250 km/h", Torque:"750 Nm", Weight:"2,510 kg"},
+    price:"₹1.8 Cr+"
+  },
+  {
+    make:"Range Rover", name:"Sport SVR", year:2023, cat:"suv", flag:"🇬🇧", emoji:"🌿",
+    img:"https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=700&q=80&auto=format&fit=crop",
+    tagline:"Go anywhere, arrive in style. The definitive luxury performance SUV.",
+    specs:{Engine:"5.0L SC V8", Power:"575 hp", "0–100":"4.3 s", "Top Speed":"283 km/h", Torque:"700 Nm", Weight:"2,330 kg"},
+    price:"₹2.3 Cr+"
+  },
+  {
+    make:"Mercedes-Benz", name:"S-Class", year:2023, cat:"sedan", flag:"🇩🇪", emoji:"⚫",
+    img:"https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=700&q=80&auto=format&fit=crop",
+    tagline:"The benchmark sedan. Luxury technology meets effortless performance.",
+    specs:{Engine:"3.0L Inline-6", Power:"435 hp", "0–100":"4.9 s", "Top Speed":"250 km/h", Torque:"520 Nm", Weight:"2,075 kg"},
+    price:"₹2.2 Cr+"
+  },
+  {
+    make:"Audi", name:"A8 L", year:2023, cat:"sedan", flag:"🇩🇪", emoji:"⬜",
+    img:"https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=700&q=80&auto=format&fit=crop",
+    tagline:"Quattro precision meets executive refinement. Audi's flagship, perfected.",
+    specs:{Engine:"3.0L TFSI V6", Power:"340 hp", "0–100":"5.7 s", "Top Speed":"250 km/h", Torque:"500 Nm", Weight:"2,180 kg"},
+    price:"₹1.7 Cr+"
+  },
+  {
+    make:"Rolls-Royce", name:"Ghost", year:2022, cat:"luxury", flag:"🇬🇧", emoji:"🪙",
+    img:"https://images.unsplash.com/photo-1631295868223-63265b40d9e4?w=700&q=80&auto=format&fit=crop",
+    tagline:"The most technologically advanced Rolls-Royce ever made. Post Opulence.",
+    specs:{Engine:"6.75L TT V12", Power:"563 hp", "0–100":"4.8 s", "Top Speed":"250 km/h", Torque:"840 Nm", Weight:"2,490 kg"},
+    price:"₹7.0 Cr+"
+  },
+  {
+    make:"Bentley", name:"Continental GT", year:2023, cat:"luxury", flag:"🇬🇧", emoji:"🟤",
+    img:"https://images.unsplash.com/photo-1563720223185-11003d516935?w=700&q=80&auto=format&fit=crop",
+    tagline:"Handcrafted British elegance meets continent-crossing grand touring.",
+    specs:{Engine:"6.0L TT W12", Power:"659 hp", "0–100":"3.6 s", "Top Speed":"333 km/h", Torque:"900 Nm", Weight:"2,244 kg"},
+    price:"₹4.5 Cr+"
+  },
+  {
+    make:"Aston Martin", name:"DB12", year:2023, cat:"luxury", flag:"🇬🇧", emoji:"💚",
+    img:"https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=700&q=80&auto=format&fit=crop",
+    tagline:"The world's first Super Tourer. Beauty, brawn, and British soul.",
+    specs:{Engine:"4.0L TT V8", Power:"680 hp", "0–100":"3.6 s", "Top Speed":"325 km/h", Torque:"800 Nm", Weight:"1,750 kg"},
+    price:"₹4.8 Cr+"
+  },
+  {
+    make:"Tesla", name:"Model S Plaid", year:2023, cat:"electric", flag:"🇺🇸", emoji:"⚡",
+    img:"https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=700&q=80&auto=format&fit=crop",
+    tagline:"The quickest production car ever built. No combustion needed.",
+    specs:{Motor:"Tri-Motor EV", Power:"1,020 hp", "0–100":"2.1 s", "Top Speed":"322 km/h", Range:"637 km", Weight:"2,162 kg"},
+    price:"₹1.5 Cr+"
+  },
+  {
+    make:"Rivian", name:"R1T", year:2023, cat:"electric", flag:"🇺🇸", emoji:"🟩",
+    img:"https://images.unsplash.com/photo-1659099858078-4c8cb6ee76c9?w=700&q=80&auto=format&fit=crop",
+    tagline:"The electric adventure truck. Off-road ready, zero emissions, all smiles.",
+    specs:{Motor:"Quad-Motor EV", Power:"835 hp", "0–100":"3.0 s", "Top Speed":"201 km/h", Range:"505 km", Weight:"3,057 kg"},
+    price:"₹70 L+"
+  },
+  {
+    make:"Ford", name:"Mustang Shelby GT500", year:2022, cat:"muscle", flag:"🇺🇸", emoji:"🐎",
+    img:"https://images.unsplash.com/photo-1547245324-d777c6f05e80?w=700&q=80&auto=format&fit=crop",
+    tagline:"The most powerful street-legal Mustang ever made. A legend reborn.",
+    specs:{Engine:"5.2L SC V8", Power:"760 hp", "0–100":"3.3 s", "Top Speed":"290 km/h", Torque:"847 Nm", Weight:"1,892 kg"},
+    price:"₹1.1 Cr+"
+  },
+  {
+    make:"Dodge", name:"Challenger SRT Demon", year:2022, cat:"muscle", flag:"🇺🇸", emoji:"🔥",
+    img:"https://images.unsplash.com/photo-1612825173281-9a193378527e?w=700&q=80&auto=format&fit=crop",
+    tagline:"Built for the drag strip. 840 horsepower of pure American aggression.",
+    specs:{Engine:"6.2L SC HEMI V8", Power:"840 hp", "0–100":"2.3 s", "Top Speed":"273 km/h", Torque:"1,044 Nm", Weight:"2,004 kg"},
+    price:"₹90 L+"
+  }
+];
+
+function buildCard(car, i) {
+  const cells = Object.entries(car.specs).map(([k,v]) => {
+    const hi = (k==="Power"||k==="0–100") ? " hl" : "";
+    return `<div class="spec-cell"><div class="sk">${k}</div><div class="sv${hi}">${v}</div></div>`;
+  }).join('');
+
+  return `
+  <article class="car-card" data-cat="${car.cat}" style="animation-delay:${(i%4)*70}ms">
+    <div class="img-wrap">
+      <div class="img-placeholder" id="ph_${i}">${car.emoji}</div>
+      <img src="${car.img}" alt="${car.make} ${car.name}" loading="lazy"
+        onload="document.getElementById('ph_${i}').style.display='none'"
+        onerror="document.getElementById('ph_${i}').style.display='flex';this.style.display='none'">
+      <span class="cat-pill cp-${car.cat}">${car.cat}</span>
+      <span class="flag-badge">${car.flag}</span>
+    </div>
+    <div class="card-body">
+      <div class="car-make">${car.make}</div>
+      <div class="car-name">${car.name}</div>
+      <p class="car-tagline">${car.tagline}</p>
+      <div class="spec-table">${cells}</div>
+    </div>
+    <div class="card-footer">
+      <div>
+        <div class="price-lbl">Starting from</div>
+        <div class="price-val">${car.price}</div>
+      </div>
+      <div class="year-chip">${car.year}</div>
+    </div>
+  </article>`;
+}
+
+function doFilter(cat, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const list = cat==='all' ? CARS : CARS.filter(c=>c.cat===cat);
+  document.getElementById('grid').innerHTML = list.map((c,i)=>buildCard(c,i)).join('');
+  document.getElementById('cnt').textContent = list.length + ' car' + (list.length!==1?'s':'');
+}
+
+document.getElementById('grid').innerHTML = CARS.map((c,i)=>buildCard(c,i)).join('');
+</script>
+</body>
+</html>
